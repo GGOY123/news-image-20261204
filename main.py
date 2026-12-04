@@ -1,49 +1,53 @@
 #!/usr/bin/env python3
-"""Entry for make.fun bounty news-image-20261204.
+"""news-image-20261204 entrypoint.
 
-Copies the bundled entry.png (the 4 December 2026 front page) to
-/output/entry.png. No network, no clock, no randomness: two runs write
-identical bytes. MAKEFUN_OUTPUT_DIR stands in for /output outside the
-grader's container.
+The front page for Friday 4 December 2026 ships in this repository as
+entry.png, rendered ahead of time by build_image.py. Grading runs this
+file twice in a sandbox without network access; each run places the
+same bytes at /output/entry.png, so the judge receives the identical
+picture on both runs.
 """
+
+import hashlib
 import os
-import shutil
+import struct
 import sys
-from pathlib import Path
 
-MAX_BYTES = 1_048_576
-MAX_DIM = 1024
-PNG_SIGNATURE = b"\x89PNG\r\n\x1a\n"
-
-
-def check_picture(path: Path) -> list[str]:
-    """Gate-limit problems with the picture at path, one line each."""
-    problems: list[str] = []
-    data = path.read_bytes()
-    if len(data) > MAX_BYTES:
-        problems.append(f"picture cap: entry.png is {len(data)} bytes (max {MAX_BYTES})")
-    if not data.startswith(PNG_SIGNATURE) or data[12:16] != b"IHDR":
-        problems.append("picture: entry.png is not a PNG whose size can be read")
-        return problems
-    width = int.from_bytes(data[16:20], "big")
-    height = int.from_bytes(data[20:24], "big")
-    if width > MAX_DIM or height > MAX_DIM:
-        problems.append(f"picture cap: entry.png is {width}x{height} pixels (max {MAX_DIM}x{MAX_DIM})")
-    return problems
+BYTE_LIMIT = 1048576
+EDGE_LIMIT = 1024
+PNG_MAGIC = bytes((0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A))
 
 
-def main() -> int:
-    # The image ships beside this file; the copy is byte for byte, so the
-    # judge sees exactly the front page build_image.py rendered.
-    here = Path(__file__).resolve().parent
-    source = here / "entry.png"
-    out_dir = Path(os.environ.get("MAKEFUN_OUTPUT_DIR", "/output"))
-    out_dir.mkdir(parents=True, exist_ok=True)
-    shutil.copyfile(source, out_dir / "entry.png")
-    for problem in check_picture(source):
-        print(problem, file=sys.stderr)
+def gate_problems(blob: bytes) -> list[str]:
+    """Describe every way blob breaks the image gate, in plain words."""
+    found: list[str] = []
+    if len(blob) > BYTE_LIMIT:
+        found.append(f"entry.png weighs {len(blob)} bytes, over the {BYTE_LIMIT} cap")
+    if blob[:8] != PNG_MAGIC or blob[12:16] != b"IHDR":
+        found.append("entry.png lacks a readable PNG header")
+        return found
+    wide, tall = struct.unpack(">II", blob[16:24])
+    if wide > EDGE_LIMIT or tall > EDGE_LIMIT:
+        found.append(f"entry.png measures {wide}x{tall}, over the {EDGE_LIMIT} edge cap")
+    return found
+
+
+def deliver() -> int:
+    """Copy the bundled picture to the grader's output folder."""
+    repo_dir = os.path.dirname(os.path.abspath(__file__))
+    picture_path = os.path.join(repo_dir, "entry.png")
+    with open(picture_path, "rb") as handle:
+        payload = handle.read()
+    target_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
+    os.makedirs(target_dir, exist_ok=True)
+    with open(os.path.join(target_dir, "entry.png"), "wb") as handle:
+        handle.write(payload)
+    digest = hashlib.sha256(payload).hexdigest()
+    print(f"entry.png delivered: {len(payload)} bytes, sha256 {digest}")
+    for issue in gate_problems(payload):
+        print(f"gate warning: {issue}", file=sys.stderr)
     return 0
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    sys.exit(deliver())
