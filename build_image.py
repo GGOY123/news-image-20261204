@@ -336,6 +336,7 @@ BRIEFS = [
     ("UNITED STATES", "Payrolls fall 6,000; jobless rate dips to 4.0%"),
     ("MEXICO", "138 officials arrested in anti-cartel sweep"),
     ("CANADA", "Carney concedes climate targets will be missed"),
+    ("CALIFORNIA", "Storm that killed 3 pushes east; tornado risk"),
     ("MERCOSUR", "Lula warns \"red line\" as Milei rift splits summit"),
     ("VENEZUELA", "Gonzalez returns home after 2 years in exile"),
     ("BOLIVIA", "Army deployed as diesel transport strike drags on"),
@@ -345,24 +346,31 @@ BRIEFS = [
     ("NORWAY", "Nobel panel chief ousted, first in 125 years"),
     ("BRITAIN", "OECD lifts 2027 growth forecast to 1.2%"),
     ("FRANCE", "Paris, London brand leaked call transcript fake"),
+    ("RUSSIA", "Blast at Sarov nuclear centre kills 5; no leak"),
+    ("BRUSSELS", "€1.79bn more released for Ukraine air defence"),
     ("TUNISIA", "Migrant boat sinks off coast: 23 dead, 15 rescued"),
     ("SUDAN", "Report: UAE shipped RSF vehicles via Berbera port"),
     ("GHANA", "Central bank cuts limits after finance cyberattacks"),
     ("SOUTH AFRICA", "Coetzee breaks 50m backstroke world record"),
+    ("SENEGAL", "West Africa boat tragedy: 100+ feared dead"),
     ("CHINA", "Kim Jong-un makes state visit to Beijing"),
     ("THAILAND", "Mall shooting kills pregnant woman, boy hurt"),
     ("INDIA", "Central bank hikes repo rate 50 bps to 6%"),
     ("PHILIPPINES", "Heavy rain floods south; landslide warnings"),
     ("ABU DHABI", "Norris fastest in Friday F1 practice"),
+    ("GAZA", "Stabilisation force may enter in 30-60 days"),
+    ("LEBANON", "Hezbollah supporters block Beirut roads"),
     ("SYDNEY", "Heatwave peaks: councils open cooling hubs"),
     ("NEW ZEALAND", "Orange rain and wind warnings; fire risk north"),
     ("AUSTRALIA", "Shares head for best week in 8 months pre-RBA"),
     ("ADELAIDE", "Ashes: England 213-8, trail by 158"),
+    ("PAPUA", "Unrest toll rises to 62; 11,111 displaced"),
+    ("FIJI", "M6.4 deep quake shakes South Pacific; no damage"),
 ]
 
 CONTINENT_COUNTS = [
-    ("N AMERICA", 5), ("S AMERICA", 4), ("EUROPE", 6),
-    ("AFRICA", 4), ("ASIA", 10), ("OCEANIA", 4),
+    ("N AMERICA", 6), ("S AMERICA", 4), ("EUROPE", 8),
+    ("AFRICA", 5), ("ASIA", 12), ("OCEANIA", 6),
 ]
 
 
@@ -370,7 +378,7 @@ def draw_map_strip(d, x, y, w, h):
     """Coverage band: story total plus one chip per continent."""
     d.rectangle([x, y, x + w, y + h], fill=(232, 238, 244))
     draw_centered(d, x + w // 2, y + 6 * S,
-                  "34 STORIES ACROSS 6 CONTINENTS",
+                  "42 STORIES ACROSS 6 CONTINENTS",
                   font(SANS_BOLD, 13), fill=NAVY)
     colors = [TEAL, TEAL, NAVY, GOLD, RED, ORANGE]
     chip_y = y + 26 * S
@@ -397,16 +405,16 @@ def draw_briefs(d, x, y, w):
     d.text((x + int(w * 0.62), y + 1 * S),
            "every story dated Fri 4 Dec 2026",
            font=font(SANS, 12), fill=GREY)
-    y += 18 * S
+    y += 17 * S
     col_w = (w // S - 32) // 3
-    row_h = 26 * S
+    row_h = 24 * S
     rows = (len(BRIEFS) + 2) // 3
     for i, (region, text) in enumerate(BRIEFS):
         col, row = i % 3, i // 3
         cx = x + col * (col_w + 16) * S
         cy = y + row * row_h
-        d.text((cx, cy), region, font=font(SANS_BOLD, 10.5), fill=TEAL)
-        draw_wrapped(d, cx, cy + 13 * S, text, font(SANS, 10.5), col_w,
+        d.text((cx, cy), region, font=font(SANS_BOLD, 10), fill=TEAL)
+        draw_wrapped(d, cx, cy + 12 * S, text, font(SANS, 10), col_w,
                      leading=1.1)
     return y + rows * row_h + 2 * S
 
@@ -421,16 +429,16 @@ def build(out_path):
     # masthead (v4: tightened further to fund 25 briefs below)
     y = 10 * S
     draw_centered(d, W // 2, y, "THE WORLD TODAY", font(SERIF_BLACK, 40))
-    y += 44 * S
+    y += 42 * S
     d.rectangle([m, y, W - m, y + 5 * S], fill=INK)
     y += 8 * S
     draw_centered(d, W // 2, y, "FRIDAY  4  DECEMBER  2026",
                   font(SANS_BOLD, 26), fill=RED)
     y += 31 * S
     draw_centered(d, W // 2, y,
-                  "The world in one day — 34 stories, 6 continents",
+                  "The world in one day — 42 stories, 6 continents",
                   font(SANS, 15), fill=GREY)
-    y += 18 * S
+    y += 19 * S
     d.rectangle([m, y, W - m, y + 2 * S], fill=INK)
     y += 10 * S
 
@@ -440,7 +448,7 @@ def build(out_path):
     y = draw_wrapped(d, m, y, LEAD["head"], font(SERIF_BLACK, 34), inner_w,
                      leading=1.05)
     y += 4 * S
-    art_h = 70 * S
+    art_h = 64 * S
     draw_chip_chart(d, m, y, inner_w * S, art_h)
     y += art_h + 6 * S
     y = draw_wrapped(d, m, y, LEAD["sub"], font(SANS, 16), inner_w, leading=1.16)
@@ -451,7 +459,7 @@ def build(out_path):
     # 2x2 grid
     col_w = (inner_w - 20) // 2
     row_top = y
-    row_h = 162 * S
+    row_h = 154 * S
     for i, cell in enumerate(CELLS):
         col = i % 2
         row = i // 2
@@ -461,8 +469,8 @@ def build(out_path):
         hy = draw_wrapped(d, cx, cy + 18 * S, cell["head"],
                           font(SERIF_BOLD, 19), col_w, leading=1.08)
         art_y = hy + 4 * S
-        cell["art"](d, cx, art_y, col_w * S, 64 * S)
-        draw_wrapped(d, cx, art_y + 70 * S, cell["sub"], font(SANS, 13.5),
+        cell["art"](d, cx, art_y, col_w * S, 60 * S)
+        draw_wrapped(d, cx, art_y + 66 * S, cell["sub"], font(SANS, 13.5),
                      col_w, leading=1.14)
         if col == 0:
             d.rectangle([cx + (col_w + 9) * S, cy, cx + (col_w + 11) * S,
@@ -473,8 +481,8 @@ def build(out_path):
 
     # v4: world briefs + map strip (competitor-template density)
     y = draw_briefs(d, m, y, inner_w * S)
-    draw_map_strip(d, m, y, inner_w * S, 68 * S)
-    y += 71 * S
+    draw_map_strip(d, m, y, inner_w * S, 63 * S)
+    y += 64 * S
 
     # ticker
     d.rectangle([m, y, W - m, y + 50 * S], fill=NAVY)
