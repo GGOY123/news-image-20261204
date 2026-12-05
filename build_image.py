@@ -96,6 +96,91 @@ def draw_atom_capitol(d, x, y, w, h):
     d.rectangle([x, base_y, x + w, base_y + 4 * S], fill=INK)
 
 
+def draw_chip_chart(d, x, y, w, h):
+    """Nvidia Friday: AI chip beside a plunging share-price line."""
+    d.rectangle([x, y, x + w, y + h], fill=(238, 240, 244))
+    # chip, left third
+    chip = int(h * 0.62)
+    cx = x + int(w * 0.07)
+    cy = y + int(h * 0.19)
+    pin = int(chip * 0.10)
+    for i in range(5):
+        off = int(chip * (0.12 + i * 0.19))
+        d.rectangle([cx + off, cy - pin, cx + off + int(chip * 0.07), cy], fill=NAVY)
+        d.rectangle([cx + off, cy + chip, cx + off + int(chip * 0.07),
+                     cy + chip + pin], fill=NAVY)
+        d.rectangle([cx - pin, cy + off, cx, cy + off + int(chip * 0.07)], fill=NAVY)
+        d.rectangle([cx + chip, cy + off, cx + chip + pin,
+                     cy + off + int(chip * 0.07)], fill=NAVY)
+    d.rounded_rectangle([cx, cy, cx + chip, cy + chip], radius=8 * S,
+                        fill=NAVY, outline=INK, width=3 * S)
+    inner = int(chip * 0.66)
+    ix = cx + (chip - inner) // 2
+    iy = cy + (chip - inner) // 2
+    d.rectangle([ix, iy, ix + inner, iy + inner], fill=GOLD)
+    draw_centered(d, cx + chip // 2, iy + int(inner * 0.30), "NVDA",
+                  font(SANS_BOLD, 13), fill=INK)
+    draw_centered(d, cx + chip // 2, cy + chip + pin + 2 * S, "10-Q DELAYED",
+                  font(SANS_BOLD, 13), fill=RED)
+    # falling chart, right two thirds
+    gx = x + int(w * 0.30)
+    gy = y + int(h * 0.14)
+    gw = int(w * 0.44)
+    gh = int(h * 0.62)
+    d.rectangle([gx, gy, gx + gw, gy + gh], fill=LIGHT, outline=(190, 195, 205),
+                width=2 * S)
+    pts = []
+    drops = [0.10, 0.16, 0.30, 0.42, 0.58, 0.74, 0.90]
+    for i, frac in enumerate(drops):
+        pts.append((gx + int(gw * i / (len(drops) - 1)), gy + int(gh * frac)))
+    d.line(pts, fill=RED, width=5 * S, joint="curve")
+    for px, py in pts:
+        d.ellipse([px - 5 * S, py - 5 * S, px + 5 * S, py + 5 * S], fill=RED)
+    d.line([gx, gy + gh, gx + gw, gy + gh], fill=INK, width=3 * S)
+    # numbers, far right
+    nx = x + int(w * 0.77)
+    d.text((nx, y + int(h * 0.10)), "-7.8%", font=font(SANS_BOLD, 30), fill=RED)
+    d.text((nx, y + int(h * 0.46)), "$138.81", font=font(SANS_BOLD, 17), fill=INK)
+    d.text((nx, y + int(h * 0.66)), "S&P -1.5%", font=font(SANS, 13), fill=GREY)
+    d.text((nx, y + int(h * 0.80)), "NASDAQ -2.4%", font=font(SANS, 13), fill=GREY)
+
+
+def draw_kyiv(d, x, y, w, h):
+    """Kyiv Friday night: missile streak over a dark skyline, one home hit."""
+    d.rectangle([x, y, x + w, y + h], fill=(38, 46, 68))
+    base = y + int(h * 0.83)
+    heights = [0.42, 0.60, 0.34, 0.52, 0.28, 0.46, 0.58, 0.36]
+    bw = int(w * 0.105)
+    for i, frac in enumerate(heights):
+        bx = x + int(w * 0.04) + i * int(w * 0.115)
+        top = base - int(h * frac)
+        shade = (86, 96, 120) if i != 4 else (70, 76, 96)
+        d.rectangle([bx, top, bx + bw, base], fill=shade)
+        for r in range(3):
+            for c in range(2):
+                wx = bx + int(bw * (0.22 + c * 0.38))
+                wy = top + int(h * (0.08 + r * 0.11))
+                lit = (i + r + c) % 3 != 0
+                d.rectangle([wx, wy, wx + int(bw * 0.16), wy + int(h * 0.05)],
+                            fill=(240, 200, 110) if lit else (52, 60, 82))
+    # rubble where the short block was hit
+    rx = x + int(w * 0.04) + 4 * int(w * 0.115)
+    d.polygon([(rx - int(w * 0.02), base), (rx + int(bw * 0.5), base - int(h * 0.20)),
+               (rx + bw + int(w * 0.03), base)], fill=(120, 124, 134))
+    # missile streak and burst
+    sx, sy = x + int(w * 0.10), y + int(h * 0.08)
+    ex, ey = rx + int(bw * 0.5), base - int(h * 0.22)
+    d.line([sx, sy, ex, ey], fill=ORANGE, width=4 * S)
+    d.ellipse([sx - 5 * S, sy - 5 * S, sx + 5 * S, sy + 5 * S], fill=(255, 220, 150))
+    for dx, dy in ((-1, -1), (1, -1), (-1, 1), (1, 1), (0, -1), (0, 1)):
+        d.line([ex, ey, ex + dx * int(w * 0.045), ey + dy * int(h * 0.13)],
+               fill=(255, 170, 60), width=3 * S)
+    d.ellipse([ex - 7 * S, ey - 7 * S, ex + 7 * S, ey + 7 * S], fill=(255, 220, 150))
+    d.rectangle([x, base, x + w, y + h], fill=(24, 30, 46))
+    draw_centered(d, x + w // 2, base + int(h * 0.015), "4TH STRAIGHT DAY OF STRIKES",
+                  font(SANS_BOLD, 10), fill=LIGHT)
+
+
 def draw_seat_bar(d, x, y, w, h, have=48, need=61, total=120):
     """Knesset seat bar: Eisenkot's 48 against the 61-seat majority line."""
     d.rectangle([x, y, x + w, y + h], fill=(240, 236, 226))
@@ -198,20 +283,28 @@ def draw_plane_calendar(d, x, y, w, h):
 
 # ---------------------------------------------------------------- stories
 LEAD = {
-    "kicker": "WASHINGTON - MIDDLE EAST",
-    "head": "SAUDI NUCLEAR DEAL FACES SENATE TEST",
-    "sub": "Trump's 30-year pact heads to a Friday vote. Critics warn weak "
-           "safeguards could fuel a Middle East arms race; the deal takes "
-           "effect after Dec 14 unless Congress blocks it.",
+    "kicker": "MARKETS - TECHNOLOGY",
+    "head": "NVIDIA DELAYS FILING, STOCK SINKS 7.8%",
+    "sub": "The chip giant missed Friday's SEC deadline, admitting "
+           "\"material weaknesses\" in its controls tied to CEO Jensen "
+           "Huang's conduct — a day after his Senate smuggling grilling. "
+           "S&P 500 -1.5%, Nasdaq -2.4%.",
 }
 
 CELLS = [
     {
         "kicker": "ISRAEL",
-        "head": "EISENKOT RACES SUNDAY DEADLINE",
-        "sub": "Bennett isolated as his six MPs talk to Eisenkot. "
-               "48 seats, 61 needed to oust Netanyahu.",
+        "head": "EISENKOT MEETS HERZOG, NETANYAHU PLEADS UNITY",
+        "sub": "Friday talks race Sunday's deadline. Netanyahu offers "
+               "an Oct 7 inquiry; bloc holds 48 of 61 needed.",
         "art": draw_seat_bar,
+    },
+    {
+        "kicker": "UKRAINE",
+        "head": "KYIV MISSILES KILL 2, HURT 12",
+        "sub": "Friday-evening ballistic strike hits homes on a day of "
+               "mourning for 14 killed in the prior two days.",
+        "art": draw_kyiv,
     },
     {
         "kicker": "CLIMATE",
@@ -221,24 +314,17 @@ CELLS = [
         "art": draw_thermometer,
     },
     {
-        "kicker": "NEPAL",
-        "head": "3,915 MISSING DECLARED DEAD",
-        "sub": "August glacier flood toll reaches 5,366. "
-               "Families can finally claim certificates.",
-        "art": draw_mountain_wave,
-    },
-    {
-        "kicker": "BANGLADESH",
-        "head": "HASINA VOWS RETURN BY DEC 31",
-        "sub": "Ex-PM drops Dec 16 plan, says no flight. "
-               "Dhaka insists on extradition.",
-        "art": draw_plane_calendar,
+        "kicker": "WASHINGTON - MIDDLE EAST",
+        "head": "SAUDI NUCLEAR VOTE SLIPS TO TUESDAY",
+        "sub": "Senate disapproval vote no earlier than Dec 8. The "
+               "30-year pact takes effect after Dec 13 if unblocked.",
+        "art": draw_atom_capitol,
     },
 ]
 
-TICKER = ("KYIV MALL STRIKE KILLS 4  •  NVIDIA'S HUANG ADMITS CHIP SMUGGLING "
-          "TO SENATE  •  CHESS: SINDAROV LEADS GUKESH 4.5-2.5 AT HALFWAY  •  "
-          "TRUMP EXPECTED TO ISSUE 60+ PARDONS")
+TICKER = ("IRAN SAYS 3 TANKERS HIT HORMUZ MINES, UNVERIFIED  •  TRUMP SIGNS "
+          "63 PARDONS; BILLIE HOLIDAY PARDONED  •  CHESS GAME 9: WILD DRAW, "
+          "SINDAROV LEADS 5.5-3.5  •  NEPAL: 3,915 DECLARED DEAD, TOLL 5,366")
 
 
 # ---------------------------------------------------------------- layout
@@ -269,7 +355,7 @@ def build(out_path):
                      leading=1.05)
     y += 5 * S
     art_h = 112 * S
-    draw_atom_capitol(d, m, y, inner_w * S, art_h)
+    draw_chip_chart(d, m, y, inner_w * S, art_h)
     y += art_h + 8 * S
     y = draw_wrapped(d, m, y, LEAD["sub"], font(SANS, 18), inner_w, leading=1.18)
     y += 10 * S
@@ -311,5 +397,5 @@ def build(out_path):
 
 if __name__ == "__main__":
     import sys
-    out = sys.argv[1] if len(sys.argv) > 1 else "entry-v1.png"
+    out = sys.argv[1] if len(sys.argv) > 1 else "entry-v2.png"
     print(build(out))
