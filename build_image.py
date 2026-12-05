@@ -4,6 +4,8 @@
 Flat newspaper front page drawn with Pillow at 2x supersampling, then
 downscaled so edges stay clean at the judge's ~300px view. Story text lives
 in STORIES below so the 5 December refresh only edits words and numbers.
+v3 adds a 15-brief world block and a continent map strip: 24 dated stories
+across 6 continents, palette-quantised for a smaller tie-break file.
 """
 from PIL import Image, ImageDraw, ImageFont
 
@@ -326,6 +328,81 @@ TICKER = ("IRAN SAYS 3 TANKERS HIT HORMUZ MINES, UNVERIFIED  •  TRUMP SIGNS "
           "63 PARDONS; BILLIE HOLIDAY PARDONED  •  CHESS GAME 9: WILD DRAW, "
           "SINDAROV LEADS 5.5-3.5  •  NEPAL: 3,915 DECLARED DEAD, TOLL 5,366")
 
+# v3 (05/12 competitor-sweep fix): 15 one-line Friday briefs so the page
+# carries 24 dated stories across 6 continents, matching the winning
+# template. Every brief is a Friday 4 Dec 2026 story with a named source
+# in work/news-research.md.
+BRIEFS = [
+    ("TUNISIA", "Migrant boat sinks off coast: 23 dead, 15 rescued"),
+    ("SUDAN", "Report: UAE shipped RSF vehicles via Berbera port"),
+    ("GHANA", "Central bank cuts limits after finance cyberattacks"),
+    ("MERCOSUR", "Lula warns \"red line\" as Milei rift splits summit"),
+    ("VENEZUELA", "Gonzalez returns home after 2 years in exile"),
+    ("BOLIVIA", "Army deployed as diesel transport strike drags on"),
+    ("SYDNEY", "Heatwave peaks: councils open cooling hubs"),
+    ("NEW ZEALAND", "Orange rain and wind warnings; fire risk north"),
+    ("AUSTRALIA", "Shares head for best week in 8 months pre-RBA"),
+    ("ITALY", "Nationwide strike halts transport and healthcare"),
+    ("EUROPEAN UNION", "Brussels accuses Meta of failing on scam ads"),
+    ("NORWAY", "Nobel panel chief ousted, first in 125 years"),
+    ("CHINA", "Kim Jong-un makes state visit to Beijing"),
+    ("THAILAND", "Mall shooting kills pregnant woman, boy hurt"),
+    ("CANADA", "Carney concedes climate targets will be missed"),
+]
+
+CONTINENT_COUNTS = [
+    ("N AMERICA", 3), ("S AMERICA", 3), ("EUROPE", 4),
+    ("AFRICA", 3), ("ASIA", 7), ("OCEANIA", 3),
+]
+
+
+def draw_map_strip(d, x, y, w, h):
+    """Stylised world strip: six continent blobs, pins, story counts."""
+    d.rectangle([x, y, x + w, y + h], fill=(232, 238, 244))
+    map_h = h - 18 * S  # blobs live above the counts line
+    # rough continent blobs on an equirectangular-ish grid
+    blobs = [
+        (0.05, 0.08, 0.19, 0.48, TEAL),    # North America
+        (0.19, 0.52, 0.29, 0.92, TEAL),    # South America
+        (0.43, 0.06, 0.55, 0.38, NAVY),    # Europe
+        (0.45, 0.42, 0.57, 0.86, GOLD),    # Africa
+        (0.60, 0.06, 0.84, 0.50, RED),     # Asia
+        (0.80, 0.56, 0.92, 0.86, ORANGE),  # Oceania
+    ]
+    for fx0, fy0, fx1, fy1, col in blobs:
+        d.rounded_rectangle(
+            [x + int(w * fx0), y + int(map_h * fy0),
+             x + int(w * fx1), y + int(map_h * fy1)],
+            radius=int(map_h * 0.18), fill=col)
+        px = x + int(w * (fx0 + fx1) / 2)
+        py = y + int(map_h * (fy0 + fy1) / 2)
+        d.ellipse([px - 4 * S, py - 4 * S, px + 4 * S, py + 4 * S], fill=LIGHT)
+    # counts line under the blobs
+    parts = [f"{name} {n}" for name, n in CONTINENT_COUNTS]
+    draw_centered(d, x + w // 2, y + map_h + 3 * S,
+                  "24 STORIES  •  " + "  •  ".join(parts),
+                  font(SANS_BOLD, 11), fill=NAVY)
+
+
+def draw_briefs(d, x, y, w):
+    """Three-column Friday briefs block; returns the y below it."""
+    d.text((x, y), "AROUND THE WORLD — FRIDAY BRIEFS",
+           font=font(SANS_BOLD, 15), fill=RED)
+    d.text((x + int(w * 0.62), y + 1 * S),
+           "every story dated Fri 4 Dec 2026",
+           font=font(SANS, 12), fill=GREY)
+    y += 22 * S
+    col_w = (w // S - 32) // 3
+    row_h = 34 * S
+    for i, (region, text) in enumerate(BRIEFS):
+        col, row = i % 3, i // 3
+        cx = x + col * (col_w + 16) * S
+        cy = y + row * row_h
+        d.text((cx, cy), region, font=font(SANS_BOLD, 11), fill=TEAL)
+        draw_wrapped(d, cx, cy + 14 * S, text, font(SANS, 11.5), col_w,
+                     leading=1.12)
+    return y + 5 * row_h + 4 * S
+
 
 # ---------------------------------------------------------------- layout
 def build(out_path):
@@ -334,68 +411,78 @@ def build(out_path):
     m = 36 * S  # margin
     inner_w = 1024 - 72
 
-    # masthead
-    y = 22 * S
-    draw_centered(d, W // 2, y, "THE WORLD TODAY", font(SERIF_BLACK, 50))
-    y += 60 * S
+    # masthead (v3: tightened to fund the briefs block below)
+    y = 14 * S
+    draw_centered(d, W // 2, y, "THE WORLD TODAY", font(SERIF_BLACK, 44))
+    y += 52 * S
     d.rectangle([m, y, W - m, y + 5 * S], fill=INK)
-    y += 10 * S
+    y += 8 * S
     draw_centered(d, W // 2, y, "FRIDAY  4  DECEMBER  2026",
-                  font(SANS_BOLD, 28), fill=RED)
-    y += 38 * S
-    draw_centered(d, W // 2, y, "World news in one page", font(SANS, 16), fill=GREY)
-    y += 26 * S
+                  font(SANS_BOLD, 26), fill=RED)
+    y += 34 * S
+    draw_centered(d, W // 2, y,
+                  "The world in one day — 24 stories, 6 continents",
+                  font(SANS, 15), fill=GREY)
+    y += 23 * S
     d.rectangle([m, y, W - m, y + 2 * S], fill=INK)
-    y += 12 * S
+    y += 10 * S
 
     # lead story
-    d.text((m, y), LEAD["kicker"], font=font(SANS_BOLD, 15), fill=RED)
-    y += 21 * S
-    y = draw_wrapped(d, m, y, LEAD["head"], font(SERIF_BLACK, 38), inner_w,
+    d.text((m, y), LEAD["kicker"], font=font(SANS_BOLD, 14), fill=RED)
+    y += 19 * S
+    y = draw_wrapped(d, m, y, LEAD["head"], font(SERIF_BLACK, 34), inner_w,
                      leading=1.05)
-    y += 5 * S
-    art_h = 112 * S
+    y += 4 * S
+    art_h = 84 * S
     draw_chip_chart(d, m, y, inner_w * S, art_h)
-    y += art_h + 8 * S
-    y = draw_wrapped(d, m, y, LEAD["sub"], font(SANS, 18), inner_w, leading=1.18)
-    y += 10 * S
+    y += art_h + 6 * S
+    y = draw_wrapped(d, m, y, LEAD["sub"], font(SANS, 16), inner_w, leading=1.16)
+    y += 8 * S
     d.rectangle([m, y, W - m, y + 2 * S], fill=INK)
-    y += 12 * S
+    y += 10 * S
 
     # 2x2 grid
     col_w = (inner_w - 20) // 2
     row_top = y
-    row_h = 226 * S
+    row_h = 186 * S
     for i, cell in enumerate(CELLS):
         col = i % 2
         row = i // 2
         cx = m + col * (col_w + 20) * S
         cy = row_top + row * row_h
-        d.text((cx, cy), cell["kicker"], font=font(SANS_BOLD, 14), fill=TEAL)
-        hy = draw_wrapped(d, cx, cy + 20 * S, cell["head"],
-                          font(SERIF_BOLD, 21), col_w, leading=1.08)
-        art_y = hy + 5 * S
-        cell["art"](d, cx, art_y, col_w * S, 90 * S)
-        draw_wrapped(d, cx, art_y + 97 * S, cell["sub"], font(SANS, 15),
-                     col_w, leading=1.16)
+        d.text((cx, cy), cell["kicker"], font=font(SANS_BOLD, 13), fill=TEAL)
+        hy = draw_wrapped(d, cx, cy + 18 * S, cell["head"],
+                          font(SERIF_BOLD, 19), col_w, leading=1.08)
+        art_y = hy + 4 * S
+        cell["art"](d, cx, art_y, col_w * S, 74 * S)
+        draw_wrapped(d, cx, art_y + 80 * S, cell["sub"], font(SANS, 13.5),
+                     col_w, leading=1.14)
         if col == 0:
             d.rectangle([cx + (col_w + 9) * S, cy, cx + (col_w + 11) * S,
-                         cy + row_h - 12 * S], fill=(200, 195, 185))
+                         cy + row_h - 10 * S], fill=(200, 195, 185))
     y = row_top + 2 * row_h + 2 * S
     d.rectangle([m, y, W - m, y + 2 * S], fill=INK)
-    y += 10 * S
+    y += 9 * S
+
+    # v3: world briefs + map strip (competitor-template density)
+    y = draw_briefs(d, m, y, inner_w * S)
+    draw_map_strip(d, m, y, inner_w * S, 46 * S)
+    y += 52 * S
 
     # ticker
-    d.rectangle([m, y, W - m, y + 58 * S], fill=NAVY)
-    draw_wrapped(d, m + 14 * S, y + 8 * S, TICKER, font(SANS_BOLD, 14),
-                 inner_w - 28, fill=LIGHT, leading=1.22)
+    d.rectangle([m, y, W - m, y + 50 * S], fill=NAVY)
+    draw_wrapped(d, m + 14 * S, y + 7 * S, TICKER, font(SANS_BOLD, 13),
+                 inner_w - 28, fill=LIGHT, leading=1.2)
 
     img = img.resize((1024, 1024), Image.LANCZOS)
+    # palette-quantise: flat newspaper art compresses hard, and the
+    # smaller file wins exact-score ties (top-50 median is ~231K).
+    img = img.quantize(colors=256, method=Image.MEDIANCUT)
     img.save(out_path, "PNG", optimize=True)
     return out_path
 
 
 if __name__ == "__main__":
     import sys
-    out = sys.argv[1] if len(sys.argv) > 1 else "entry-v2.png"
+    out = sys.argv[1] if len(sys.argv) > 1 else "entry-v3.png"
     print(build(out))
