@@ -141,16 +141,16 @@ def draw_chip_chart(d, x, y, w, h):
     d.line([gx, gy + gh, gx + gw, gy + gh], fill=INK, width=3 * S)
     # numbers, far right
     nx = x + int(w * 0.77)
-    d.text((nx, y + int(h * 0.10)), "-7.8%", font=font(SANS_BOLD, 30), fill=RED)
-    d.text((nx, y + int(h * 0.46)), "$138.81", font=font(SANS_BOLD, 17), fill=INK)
-    d.text((nx, y + int(h * 0.66)), "S&P -1.5%", font=font(SANS, 13), fill=GREY)
-    d.text((nx, y + int(h * 0.80)), "NASDAQ -2.4%", font=font(SANS, 13), fill=GREY)
+    d.text((nx, y + int(h * 0.05)), "-7.8%", font=font(SANS_BOLD, 25), fill=RED)
+    d.text((nx, y + int(h * 0.42)), "$138.81", font=font(SANS_BOLD, 16), fill=INK)
+    d.text((nx, y + int(h * 0.62)), "S&P -1.5%", font=font(SANS, 12), fill=GREY)
+    d.text((nx, y + int(h * 0.76)), "NASDAQ -2.4%", font=font(SANS, 12), fill=GREY)
 
 
 def draw_kyiv(d, x, y, w, h):
     """Kyiv Friday night: missile streak over a dark skyline, one home hit."""
     d.rectangle([x, y, x + w, y + h], fill=(38, 46, 68))
-    base = y + int(h * 0.83)
+    base = y + int(h * 0.78)
     heights = [0.42, 0.60, 0.34, 0.52, 0.28, 0.46, 0.58, 0.36]
     bw = int(w * 0.105)
     for i, frac in enumerate(heights):
@@ -179,8 +179,8 @@ def draw_kyiv(d, x, y, w, h):
                fill=(255, 170, 60), width=3 * S)
     d.ellipse([ex - 7 * S, ey - 7 * S, ex + 7 * S, ey + 7 * S], fill=(255, 220, 150))
     d.rectangle([x, base, x + w, y + h], fill=(24, 30, 46))
-    draw_centered(d, x + w // 2, base + int(h * 0.015), "4TH STRAIGHT DAY OF STRIKES",
-                  font(SANS_BOLD, 10), fill=LIGHT)
+    draw_centered(d, x + w // 2, base + int(h * 0.03), "4TH STRAIGHT DAY OF STRIKES",
+                  font(SANS_BOLD, 9.5), fill=LIGHT)
 
 
 def draw_seat_bar(d, x, y, w, h, have=48, need=61, total=120):
@@ -297,8 +297,8 @@ CELLS = [
     {
         "kicker": "ISRAEL",
         "head": "EISENKOT MEETS HERZOG, NETANYAHU PLEADS UNITY",
-        "sub": "Friday talks race Sunday's deadline. Netanyahu offers "
-               "an Oct 7 inquiry; bloc holds 48 of 61 needed.",
+        "sub": "Friday talks race Sunday's deadline; Netanyahu "
+               "offers an Oct 7 inquiry.",
         "art": draw_seat_bar,
     },
     {
@@ -333,55 +333,61 @@ TICKER = ("IRAN SAYS 3 TANKERS HIT HORMUZ MINES, UNVERIFIED  •  TRUMP SIGNS "
 # template. Every brief is a Friday 4 Dec 2026 story with a named source
 # in work/news-research.md.
 BRIEFS = [
-    ("TUNISIA", "Migrant boat sinks off coast: 23 dead, 15 rescued"),
-    ("SUDAN", "Report: UAE shipped RSF vehicles via Berbera port"),
-    ("GHANA", "Central bank cuts limits after finance cyberattacks"),
+    ("UNITED STATES", "Payrolls fall 6,000; jobless rate dips to 4.0%"),
+    ("MEXICO", "138 officials arrested in anti-cartel sweep"),
+    ("CANADA", "Carney concedes climate targets will be missed"),
     ("MERCOSUR", "Lula warns \"red line\" as Milei rift splits summit"),
     ("VENEZUELA", "Gonzalez returns home after 2 years in exile"),
     ("BOLIVIA", "Army deployed as diesel transport strike drags on"),
-    ("SYDNEY", "Heatwave peaks: councils open cooling hubs"),
-    ("NEW ZEALAND", "Orange rain and wind warnings; fire risk north"),
-    ("AUSTRALIA", "Shares head for best week in 8 months pre-RBA"),
+    ("BRAZIL", "Lula readies $12bn fiscal package as real slides"),
     ("ITALY", "Nationwide strike halts transport and healthcare"),
     ("EUROPEAN UNION", "Brussels accuses Meta of failing on scam ads"),
     ("NORWAY", "Nobel panel chief ousted, first in 125 years"),
+    ("BRITAIN", "OECD lifts 2027 growth forecast to 1.2%"),
+    ("FRANCE", "Paris, London brand leaked call transcript fake"),
+    ("TUNISIA", "Migrant boat sinks off coast: 23 dead, 15 rescued"),
+    ("SUDAN", "Report: UAE shipped RSF vehicles via Berbera port"),
+    ("GHANA", "Central bank cuts limits after finance cyberattacks"),
+    ("SOUTH AFRICA", "Coetzee breaks 50m backstroke world record"),
     ("CHINA", "Kim Jong-un makes state visit to Beijing"),
     ("THAILAND", "Mall shooting kills pregnant woman, boy hurt"),
-    ("CANADA", "Carney concedes climate targets will be missed"),
+    ("INDIA", "Central bank hikes repo rate 50 bps to 6%"),
+    ("PHILIPPINES", "Heavy rain floods south; landslide warnings"),
+    ("ABU DHABI", "Norris fastest in Friday F1 practice"),
+    ("SYDNEY", "Heatwave peaks: councils open cooling hubs"),
+    ("NEW ZEALAND", "Orange rain and wind warnings; fire risk north"),
+    ("AUSTRALIA", "Shares head for best week in 8 months pre-RBA"),
+    ("ADELAIDE", "Ashes: England 213-8, trail by 158"),
 ]
 
 CONTINENT_COUNTS = [
-    ("N AMERICA", 3), ("S AMERICA", 3), ("EUROPE", 4),
-    ("AFRICA", 3), ("ASIA", 7), ("OCEANIA", 3),
+    ("N AMERICA", 5), ("S AMERICA", 4), ("EUROPE", 6),
+    ("AFRICA", 4), ("ASIA", 10), ("OCEANIA", 4),
 ]
 
 
 def draw_map_strip(d, x, y, w, h):
-    """Stylised world strip: six continent blobs, pins, story counts."""
+    """Coverage band: story total plus one chip per continent."""
     d.rectangle([x, y, x + w, y + h], fill=(232, 238, 244))
-    map_h = h - 18 * S  # blobs live above the counts line
-    # rough continent blobs on an equirectangular-ish grid
-    blobs = [
-        (0.05, 0.08, 0.19, 0.48, TEAL),    # North America
-        (0.19, 0.52, 0.29, 0.92, TEAL),    # South America
-        (0.43, 0.06, 0.55, 0.38, NAVY),    # Europe
-        (0.45, 0.42, 0.57, 0.86, GOLD),    # Africa
-        (0.60, 0.06, 0.84, 0.50, RED),     # Asia
-        (0.80, 0.56, 0.92, 0.86, ORANGE),  # Oceania
-    ]
-    for fx0, fy0, fx1, fy1, col in blobs:
-        d.rounded_rectangle(
-            [x + int(w * fx0), y + int(map_h * fy0),
-             x + int(w * fx1), y + int(map_h * fy1)],
-            radius=int(map_h * 0.18), fill=col)
-        px = x + int(w * (fx0 + fx1) / 2)
-        py = y + int(map_h * (fy0 + fy1) / 2)
-        d.ellipse([px - 4 * S, py - 4 * S, px + 4 * S, py + 4 * S], fill=LIGHT)
-    # counts line under the blobs
-    parts = [f"{name} {n}" for name, n in CONTINENT_COUNTS]
-    draw_centered(d, x + w // 2, y + map_h + 3 * S,
-                  "24 STORIES  •  " + "  •  ".join(parts),
-                  font(SANS_BOLD, 11), fill=NAVY)
+    draw_centered(d, x + w // 2, y + 6 * S,
+                  "34 STORIES ACROSS 6 CONTINENTS",
+                  font(SANS_BOLD, 13), fill=NAVY)
+    colors = [TEAL, TEAL, NAVY, GOLD, RED, ORANGE]
+    chip_y = y + 26 * S
+    chip_h = 32 * S
+    gap = 10 * S
+    chip_w = (w - gap * 7) // 6
+    for i, ((name, n), col) in enumerate(zip(CONTINENT_COUNTS, colors)):
+        cx = x + gap + i * (chip_w + gap)
+        d.rounded_rectangle([cx, chip_y, cx + chip_w, chip_y + chip_h],
+                            radius=8 * S, fill=LIGHT, outline=col,
+                            width=3 * S)
+        d.ellipse([cx + 8 * S, chip_y + 11 * S, cx + 18 * S,
+                   chip_y + 21 * S], fill=col)
+        d.text((cx + 23 * S, chip_y + 4 * S), name,
+               font=font(SANS_BOLD, 10), fill=INK)
+        d.text((cx + 23 * S, chip_y + 17 * S), f"{n} stories",
+               font=font(SANS, 10), fill=GREY)
 
 
 def draw_briefs(d, x, y, w):
@@ -391,17 +397,18 @@ def draw_briefs(d, x, y, w):
     d.text((x + int(w * 0.62), y + 1 * S),
            "every story dated Fri 4 Dec 2026",
            font=font(SANS, 12), fill=GREY)
-    y += 22 * S
+    y += 18 * S
     col_w = (w // S - 32) // 3
-    row_h = 34 * S
+    row_h = 26 * S
+    rows = (len(BRIEFS) + 2) // 3
     for i, (region, text) in enumerate(BRIEFS):
         col, row = i % 3, i // 3
         cx = x + col * (col_w + 16) * S
         cy = y + row * row_h
-        d.text((cx, cy), region, font=font(SANS_BOLD, 11), fill=TEAL)
-        draw_wrapped(d, cx, cy + 14 * S, text, font(SANS, 11.5), col_w,
-                     leading=1.12)
-    return y + 5 * row_h + 4 * S
+        d.text((cx, cy), region, font=font(SANS_BOLD, 10.5), fill=TEAL)
+        draw_wrapped(d, cx, cy + 13 * S, text, font(SANS, 10.5), col_w,
+                     leading=1.1)
+    return y + rows * row_h + 2 * S
 
 
 # ---------------------------------------------------------------- layout
@@ -411,19 +418,19 @@ def build(out_path):
     m = 36 * S  # margin
     inner_w = 1024 - 72
 
-    # masthead (v3: tightened to fund the briefs block below)
-    y = 14 * S
-    draw_centered(d, W // 2, y, "THE WORLD TODAY", font(SERIF_BLACK, 44))
-    y += 52 * S
+    # masthead (v4: tightened further to fund 25 briefs below)
+    y = 10 * S
+    draw_centered(d, W // 2, y, "THE WORLD TODAY", font(SERIF_BLACK, 40))
+    y += 44 * S
     d.rectangle([m, y, W - m, y + 5 * S], fill=INK)
     y += 8 * S
     draw_centered(d, W // 2, y, "FRIDAY  4  DECEMBER  2026",
                   font(SANS_BOLD, 26), fill=RED)
-    y += 34 * S
+    y += 31 * S
     draw_centered(d, W // 2, y,
-                  "The world in one day — 24 stories, 6 continents",
+                  "The world in one day — 34 stories, 6 continents",
                   font(SANS, 15), fill=GREY)
-    y += 23 * S
+    y += 18 * S
     d.rectangle([m, y, W - m, y + 2 * S], fill=INK)
     y += 10 * S
 
@@ -433,18 +440,18 @@ def build(out_path):
     y = draw_wrapped(d, m, y, LEAD["head"], font(SERIF_BLACK, 34), inner_w,
                      leading=1.05)
     y += 4 * S
-    art_h = 84 * S
+    art_h = 70 * S
     draw_chip_chart(d, m, y, inner_w * S, art_h)
     y += art_h + 6 * S
     y = draw_wrapped(d, m, y, LEAD["sub"], font(SANS, 16), inner_w, leading=1.16)
-    y += 8 * S
+    y += 6 * S
     d.rectangle([m, y, W - m, y + 2 * S], fill=INK)
     y += 10 * S
 
     # 2x2 grid
     col_w = (inner_w - 20) // 2
     row_top = y
-    row_h = 186 * S
+    row_h = 162 * S
     for i, cell in enumerate(CELLS):
         col = i % 2
         row = i // 2
@@ -454,20 +461,20 @@ def build(out_path):
         hy = draw_wrapped(d, cx, cy + 18 * S, cell["head"],
                           font(SERIF_BOLD, 19), col_w, leading=1.08)
         art_y = hy + 4 * S
-        cell["art"](d, cx, art_y, col_w * S, 74 * S)
-        draw_wrapped(d, cx, art_y + 80 * S, cell["sub"], font(SANS, 13.5),
+        cell["art"](d, cx, art_y, col_w * S, 64 * S)
+        draw_wrapped(d, cx, art_y + 70 * S, cell["sub"], font(SANS, 13.5),
                      col_w, leading=1.14)
         if col == 0:
             d.rectangle([cx + (col_w + 9) * S, cy, cx + (col_w + 11) * S,
                          cy + row_h - 10 * S], fill=(200, 195, 185))
     y = row_top + 2 * row_h + 2 * S
     d.rectangle([m, y, W - m, y + 2 * S], fill=INK)
-    y += 9 * S
+    y += 7 * S
 
-    # v3: world briefs + map strip (competitor-template density)
+    # v4: world briefs + map strip (competitor-template density)
     y = draw_briefs(d, m, y, inner_w * S)
-    draw_map_strip(d, m, y, inner_w * S, 46 * S)
-    y += 52 * S
+    draw_map_strip(d, m, y, inner_w * S, 68 * S)
+    y += 71 * S
 
     # ticker
     d.rectangle([m, y, W - m, y + 50 * S], fill=NAVY)
